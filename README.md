@@ -1,5 +1,7 @@
 # otv — otimizevideo
 
+**🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
+
 CLI que pega um vídeo longo (aula, podcast, palestra — 20 a 30 min) e devolve um corte de
 **~2 minutos** com o melhor conteúdo, cortado com precisão de palavra.
 
