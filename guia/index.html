@@ -133,7 +133,7 @@
 <div class="grid g3">
 <div class="card"><h3>🎯 O modelo pontua, não corta</h3><p>Ele vê <code>[042] 4.2s talking_head "texto"</code> e devolve uma nota. O tempo vem da transcrição com timestamp por palavra, então a fronteira do corte já é uma fronteira de palavra real — nunca um timestamp inventado.</p></div>
 <div class="card"><h3>🔁 Determinístico e barato de refazer</h3><p>A escolha (mochila por nota, cota por tópico, âncoras de gancho e fecho, coesão) é código. Mesmo <code>notas.json</code>, mesmo <code>plan.json</code>. Editar o plano à mão e re-renderizar custa zero chamada de modelo.</p></div>
-<div class="card"><h3>🔌 Provedor trocável por fase</h3><p>Transcrição no Groq ou Whisper local; pontuação no GLM, Gemini, Ollama ou no próprio Claude Code; TTS no inemavox ou ElevenLabs; imagem no flux-2-klein. Uma linha no <code>config.yaml</code> ou uma flag.</p></div>
+<div class="card"><h3>🔌 Provedor trocável por fase</h3><p>Transcrição e imagem por quem o painel escolher, com reserva; pontuação no GLM, Gemini, Ollama ou no próprio Claude Code; TTS no inemavox ou ElevenLabs. Uma linha no <code>config.yaml</code> ou uma flag.</p></div>
 </div>
 </div></section>
 <section id="fluxo"><div class="wrap">
@@ -167,9 +167,9 @@
 <div class="card"><h3>Dependências Python</h3><p>yt-dlp para baixar, PySceneDetect para achar os cortes, mediapipe e OpenCV para detectar rosto.</p><pre><span class="c"># na raiz do projeto</span>
 <span class="k">pip install -r</span> requirements.txt</pre></div>
 <div class="card"><h3>Chaves de API</h3><p>Lidas em runtime de <code>~/projetos/openpcbotv2/.env</code> e <code>~/projetos/wifi/.env</code>. Nenhuma chave é copiada para o projeto.</p><pre><span class="c"># o que é usado</span>
-GROQ_API_KEY
+GROQ_API_KEY  <span class="c"># só se a Groq for a escolhida ou a reserva</span>
 OPENROUTER_API_KEY
-FAL_KEY  <span class="c"># só no modo A+</span></pre></div>
+FAL_KEY  <span class="c"># só no modo A+ com imagem: fal</span></pre></div>
 </div>
 </div></section>
 <section id="guia"><div class="wrap">

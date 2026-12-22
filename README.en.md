@@ -107,7 +107,8 @@ can be replaced with `--config outro.yaml`.
 
 | Slot | Providers | Cost/requirements | Default |
 |---|---|---|---|
-| `transcricao` | `groq` | Cloud, requires `GROQ_API_KEY`. Doesn't report cost in `$`; ~US$0.04/hour of audio | **default** |
+| `transcricao` | `central` | Whatever the panel selects in `INEMA_TRANSCRICAO_MOTOR`, with the fallback in `INEMA_TRANSCRICAO_RESERVA`. Requires inemavox | **default** |
+| | `groq` | Cloud, requires `GROQ_API_KEY`. Doesn't report cost in `$`; ~US$0.04/hour of audio | |
 | | `whisper_local` | Local GPU/CPU, free, but requires `openai-whisper` installed (not included in `requirements.txt`) | |
 | | `whisperx` | Local GPU (CUDA if available), free, requires `whisperx`+`torch` installed | |
 | `visual` | `local` | Free, no key — face-area heuristic (mediapipe). Only distinguishes `talking_head`/`outro`, never `demo_tela`/`slide`/`grafico` | **default** |
@@ -153,7 +154,7 @@ python3 otv.py transcrever <id> --provedor groq
 python3 otv.py cenas <id> --classificar --provedor glm
 python3 otv.py pontuar <id> --modo A --alvo 120 --provedor glm
 python3 otv.py selecionar <id> --modo A --alvo 120
-python3 otv.py substituir <id> --provedor fal     # mode A+: replace the presenter with illustrations
+python3 otv.py substituir <id> --provedor central # mode A+: replace the presenter with illustrations
 python3 otv.py render <id> --rapido
 python3 otv.py narrar <id> --provedor inemavox
 
@@ -259,7 +260,7 @@ doesn't use.
 | **N** | `pontuar` + `narrar` (+ `abertura`) | ~US$0,006 | ≈ US$0,026 |
 | **B / C** | `pontuar` + `classificar` + `narrar` (+ `abertura`) | ~US$0,015 | ≈ US$0,035 |
 
-Transcription with Groq adds ~US$0.02 to all of them (Groq doesn't report cost in `$`;
+When Groq does the transcription, it adds ~US$0.02 to all of them (Groq doesn't report cost in `$`;
 estimated at ~US$0.04 per hour of audio). Scenes, face detection, selection, render, and local
 TTS cost R$0.
 
@@ -338,8 +339,9 @@ existing PNG is reused without another paid call — use `--forcar` to regenerat
 these clips with `movie=…,zoompan` (slow Ken Burns effect) using the same video geometry, and
 `otv status <id>` marks replaced segments with `→img`.
 
-Image provider: `imagem: fal` in `config.yaml` (flux-2-klein via fal.ai, `FAL_KEY` read from
-the usual `.env` files). It's the only implemented provider — to switch providers, write another
+Image provider: `imagem: central` in `config.yaml` (Codex through the subscription; if it fails, the fallback in
+`INEMA_IMAGEM_RESERVA`; if that is empty, it stops and reports the failure). `imagem: fal` uses flux-2-klein via fal.ai (paid API,
+`FAL_KEY` read from the usual `.env` files). To add another provider, write another
 class with the same `gerar(prompt, destino)` method in `otv/provedores/imagem.py`.
 
 
@@ -435,7 +437,7 @@ What the VPS actually needs:
 | Python 3 + `requirements.txt` | yes | `requests`, `pyyaml`, `yt-dlp`, `scenedetect`, `opencv-python`, `mediapipe` |
 | `ffmpeg` / `ffprobe` on the `PATH` | yes | cutting, thumbnails, mux |
 | `yt-dlp` | only if the source is a URL | local files don't need it |
-| `GROQ_API_KEY` | yes (default transcription) | or switch to `whisper_local`/`whisperx` |
+| `GROQ_API_KEY` | only if Groq is the selected engine or the fallback | without inemavox, use `groq`, `whisper_local`, or `whisperx` |
 | `OPENROUTER_API_KEY` | yes (default scoring) | or switch to `ollama` |
 | GPU | **no** | `visual: local` (mediapipe) and scene detection run on CPU |
 | `inemavox` daemon (:8010) | modes B/C/N only | TTS — without it, use `--tts elevenlabs` |
@@ -445,7 +447,7 @@ What the VPS actually needs:
 Minimal 100% cloud config, with no daemon and no GPU:
 
 ```yaml
-transcricao: groq
+transcricao: central
 visual: local        # mode A; for B/C use glm (also cloud)
 pontuacao: glm
 tts: elevenlabs      # avoids relying on local inemavox

@@ -1,4 +1,4 @@
-import json, time, requests
+import json, os, subprocess, tempfile, time, requests
 from pathlib import Path
 from otv.util.keys import key
 
@@ -60,6 +60,26 @@ def transcrever_whisperx(audio, modelo="large-v3"):
             "palavras": normalizar_palavras(palavras),
             "fins_segmento": sorted({round(float(s["end"]), 3) for s in res["segments"]})}
 
-PROVEDORES = {"groq": lambda a, cfg: transcrever_groq(a),
+def de_inemavox(segs, quem):
+    palavras = [{"t": w["word"], "ini": w["start"], "fim": w["end"]} for s in segs for w in s.get("words", [])]
+    return {"idioma": None, "provedor": quem, "palavras": normalizar_palavras(palavras),
+            "fins_segmento": sorted({round(float(s["end"]), 3) for s in segs})}
+
+def transcrever_central(audio):
+    """Quem o painel escolher (card exb, Recursos: INEMA_TRANSCRICAO_MOTOR/_MODELO/_RESERVA), pelo inemavox (Nei, 22/12/2026)."""
+    vox = Path(os.environ.get("INEMAVOX_DIR") or Path.home() / "projetos/inemavox")
+    if not (vox / "transcrever_v1.py").exists():
+        raise RuntimeError(f"transcricao 'central' precisa do inemavox em {vox}; sem ele, use --provedor groq, whisper_local ou whisperx")
+    with tempfile.TemporaryDirectory() as d:
+        r = subprocess.run(["python3", "transcrever_v1.py", "--in", str(Path(audio).resolve()), "--outdir", f"{d}/t", "--words"],
+                           cwd=vox, capture_output=True, text=True)
+        linhas = (r.stdout + r.stderr).splitlines()
+        if r.returncode:
+            raise RuntimeError(next((l for l in linhas if l.startswith("[error]")), "transcrição falhou: " + " ".join(linhas[-2:]))[:400])
+        quem = [l.split("motor ", 1)[1].replace(" · ", "/") for l in linhas if l.startswith("[transcription] motor ")]
+        return de_inemavox(json.loads(Path(d, "t/transcript.json").read_text()), quem[-1] if quem else "inemavox")
+
+PROVEDORES = {"central": lambda a, cfg: transcrever_central(a),
+              "groq": lambda a, cfg: transcrever_groq(a),
               "whisper_local": lambda a, cfg: transcrever_whisper_local(a, cfg["modelos"]["whisper_local"]),
               "whisperx": lambda a, cfg: transcrever_whisperx(a)}

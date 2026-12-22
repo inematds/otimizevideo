@@ -133,7 +133,7 @@
 <div class="grid g3">
 <div class="card"><h3>🎯 The model scores, it doesn’t cut</h3><p>It sees <code>[042] 4.2s talking_head "texto"</code> and returns a score. Timing comes from the word-level timestamped transcription, so the cut boundary is a real word boundary — never an invented timestamp.</p></div>
 <div class="card"><h3>🔁 Deterministic and inexpensive to redo</h3><p>The selection (backpack by score, quota per topic, hook and closing anchors, coherence) is code. Even <code>notas.json</code>, even <code>plan.json</code>. Editing the plan by hand and rendering again costs zero model calls.</p></div>
-<div class="card"><h3>🔌 Provider can be switched by phase</h3><p>Transcription with Groq or local Whisper; scoring with GLM, Gemini, Ollama, or Claude Code itself; TTS with inemavox or ElevenLabs; image generation with flux-2-klein. One line in the <code>config.yaml</code> or a flag.</p></div>
+<div class="card"><h3>🔌 Provider can be switched by phase</h3><p>Transcription and images by whatever the panel selects, with a fallback; scoring with GLM, Gemini, Ollama, or Claude Code itself; TTS with inemavox or ElevenLabs. One line in the <code>config.yaml</code> or a flag.</p></div>
 </div>
 </div></section>
 <section id="fluxo"><div class="wrap">
@@ -167,9 +167,9 @@
 <div class="card"><h3>Python dependencies</h3><p>yt-dlp to download, PySceneDetect to find the cuts, mediapipe and OpenCV to detect faces.</p><pre><span class="c"># in the project root</span>
 <span class="k">pip install -r</span> requirements.txt</pre></div>
 <div class="card"><h3>API keys</h3><p>Read at runtime from <code>~/projetos/openpcbotv2/.env</code> e <code>~/projetos/wifi/.env</code>. No keys are copied into the project.</p><pre><span class="c"># what is used</span>
-GROQ_API_KEY
+GROQ_API_KEY  <span class="c"># only if Groq is selected or is the fallback</span>
 OPENROUTER_API_KEY
-FAL_KEY  <span class="c"># only in mode A+</span></pre></div>
+FAL_KEY  <span class="c"># only in mode A+ with imagem: fal</span></pre></div>
 </div>
 </div></section>
 <section id="guia"><div class="wrap">

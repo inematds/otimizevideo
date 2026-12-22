@@ -2,8 +2,8 @@ from pathlib import Path
 import copy, yaml
 
 DEFAULTS = {
-    "transcricao": "groq", "visual": "local", "pontuacao": "glm", "tts": "inemavox",
-    "imagem": "fal",
+    "transcricao": "central", "visual": "local", "pontuacao": "glm", "tts": "inemavox",
+    "imagem": "central",
     "voz": "pt-BR-FranciscaNeural", "tts_engine": "edge",
     "cta": "assets/cta.mp4", "fade_final_s": 0.8,
     "modelos": {"glm": "z-ai/glm-5.3-flash", "gemini": "google/gemini-2.5-flash-lite",

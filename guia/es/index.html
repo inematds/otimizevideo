@@ -133,7 +133,7 @@
 <div class="grid g3">
 <div class="card"><h3>🎯 El modelo puntúa, no corta</h3><p>Ve <code>[042] 4.2s talking_head "texto"</code> y devuelve una puntuación. El tiempo se obtiene de la transcripción con marcas de tiempo por palabra, así que el límite del corte coincide con el límite de una palabra real: nunca es una marca de tiempo inventada.</p></div>
 <div class="card"><h3>🔁 Determinista y barato de rehacer</h3><p>La selección (mochila por nota, cuota por tema, anclas de gancho y cierre, cohesión) es código. Incluso <code>notas.json</code>, incluso <code>plan.json</code>. Editar el plan a mano y volver a renderizar no cuesta ninguna llamada al modelo.</p></div>
-<div class="card"><h3>🔌 Proveedor intercambiable por fase</h3><p>Transcripción con Groq o Whisper local; puntuación con GLM, Gemini, Ollama o el propio Claude Code; TTS con inemavox o ElevenLabs; imagen con flux-2-klein. Una línea en el <code>config.yaml</code> o un flag.</p></div>
+<div class="card"><h3>🔌 Proveedor intercambiable por fase</h3><p>Transcripción e imagen con lo que elija el panel, con respaldo; puntuación con GLM, Gemini, Ollama o el propio Claude Code; TTS con inemavox o ElevenLabs. Una línea en el <code>config.yaml</code> o un flag.</p></div>
 </div>
 </div></section>
 <section id="fluxo"><div class="wrap">
@@ -167,9 +167,9 @@
 <div class="card"><h3>Dependencias de Python</h3><p>yt-dlp para descargar, PySceneDetect para encontrar los cortes, mediapipe y OpenCV para detectar rostros.</p><pre><span class="c"># en la raíz del proyecto</span>
 <span class="k">pip install -r</span> requirements.txt</pre></div>
 <div class="card"><h3>Claves de API</h3><p>Leídas en runtime de <code>~/projetos/openpcbotv2/.env</code> e <code>~/projetos/wifi/.env</code>. Ninguna clave se copia al proyecto.</p><pre><span class="c"># lo que se usa</span>
-GROQ_API_KEY
+GROQ_API_KEY  <span class="c"># solo si Groq es el elegido o el respaldo</span>
 OPENROUTER_API_KEY
-FAL_KEY  <span class="c"># solo en el modo A+</span></pre></div>
+FAL_KEY  <span class="c"># solo en el modo A+ con imagem: fal</span></pre></div>
 </div>
 </div></section>
 <section id="guia"><div class="wrap">
