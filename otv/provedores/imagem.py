@@ -9,6 +9,7 @@ import os, subprocess, tempfile
 import requests
 from pathlib import Path
 from otv.util.keys import key
+from otv.provedores.transcricao import modelos_env
 
 FAL_MODELO = "fal-ai/flux-2/klein/9b"
 
@@ -45,6 +46,11 @@ class Fal(Imagem):
         return {"provedor": self.nome, "cost": 0.0}
 
 
+def _png(arq):
+    """Imagem de verdade: arquivo vazio ou pela metade não conta como pronto."""
+    return arq.exists() and arq.stat().st_size > 1000 and arq.read_bytes()[:4] == b"\x89PNG"
+
+
 class Central(Imagem):
     """Codex image_gen; se falhar, a reserva definida no painel, pelo inema-imagem. Reserva vazia = para e avisa."""
     nome = "codex"
@@ -63,11 +69,11 @@ class Central(Imagem):
                 erro = (r.stderr or r.stdout)[-200:].strip()
             except (subprocess.TimeoutExpired, OSError) as e:
                 erro = str(e)[:200]
-            if not arte.exists():
+            if not _png(arte):
                 if not cmd.exists():
                     raise RuntimeError(f"o Codex não gerou a imagem ({erro}) e não há reserva")
                 r = subprocess.run([str(cmd), "-o", str(arte), "--formato", "16x9", "--pronto"], input=prompt, capture_output=True, text=True)
-                if r.returncode or not arte.exists():
+                if r.returncode or not _png(arte):
                     raise RuntimeError(f"o Codex não gerou a imagem ({erro}); {(r.stderr or r.stdout).strip()[-250:]}")
                 quem = "reserva do painel"
             tmp = destino.with_suffix(destino.suffix + ".parte")
@@ -78,6 +84,8 @@ class Central(Imagem):
 
 def criar_imagem(cfg, slot=None):
     slot = slot or cfg.get("imagem", "central")
+    if slot == "central" and not modelos_env().exists():
+        slot = "fal"   # máquina sem o arquivo central (VPS, clone novo): como sempre foi
     if slot == "central":
         return Central()
     if slot == "fal":

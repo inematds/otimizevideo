@@ -65,8 +65,13 @@ def de_inemavox(segs, quem):
     return {"idioma": None, "provedor": quem, "palavras": normalizar_palavras(palavras),
             "fins_segmento": sorted({round(float(s["end"]), 3) for s in segs})}
 
+def modelos_env():
+    return Path(os.environ.get("INEMA_MODELOS_ENV") or Path.home() / ".config/inema/modelos.env")
+
 def transcrever_central(audio):
     """Quem o painel escolher (card exb, Recursos: INEMA_TRANSCRICAO_MOTOR/_MODELO/_RESERVA), pelo inemavox (Nei, 22/12/2026)."""
+    if not modelos_env().exists():   # máquina sem o arquivo central (VPS, clone novo): Groq, como sempre foi
+        return transcrever_groq(audio)
     vox = Path(os.environ.get("INEMAVOX_DIR") or Path.home() / "projetos/inemavox")
     if not (vox / "transcrever_v1.py").exists():
         raise RuntimeError(f"transcricao 'central' precisa do inemavox em {vox}; sem ele, use --provedor groq, whisper_local ou whisperx")

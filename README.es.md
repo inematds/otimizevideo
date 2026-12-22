@@ -62,8 +62,9 @@ las lee en **runtime** (`otv/util/keys.py`), desde la primera fuente que tenga l
 Las opciones 1–4 hacen que el proyecto sea portable a otra máquina o VPS sin editar código
 (sección 15). Se ignoran las líneas con `#` y se acepta `export NOMBRE=valor`.
 
-Configura `GROQ_API_KEY`, `OPENROUTER_API_KEY` y, si vas a usar ElevenLabs,
-`ELEVENLABS_API_KEY`/`ELEVENLABS_VOICE_ID` (más `FAL_KEY` para el modo A+). Este proyecto no
+Configura `OPENROUTER_API_KEY` y, si vas a usar ElevenLabs, `ELEVENLABS_API_KEY`/`ELEVENLABS_VOICE_ID`.
+Sin `~/.config/inema/modelos.env` (VPS, clon nuevo), `central` usa Groq en la transcripción y fal en la imagen:
+en ese caso, configura también `GROQ_API_KEY` y, para el modo A+, `FAL_KEY`. Este proyecto no
 imprime, registra ni guarda ninguna key en el disco.
 
 ## 3. Uso rápido
@@ -434,7 +435,7 @@ Lo que la VPS realmente necesita:
 | Python 3 + `requirements.txt` | sí | `requests`, `pyyaml`, `yt-dlp`, `scenedetect`, `opencv-python`, `mediapipe` |
 | `ffmpeg` / `ffprobe` en el `PATH` | sí | corte, thumbnails, mux |
 | `yt-dlp` | solo si la fuente es una URL | no hace falta para archivos locales |
-| `GROQ_API_KEY` | solo si Groq es el motor elegido o el respaldo | sin inemavox, usa `groq`, `whisper_local` o `whisperx` |
+| `GROQ_API_KEY` | solo si Groq es el motor elegido o el respaldo, o sin `modelos.env` | sin inemavox, usa `groq`, `whisper_local` o `whisperx` |
 | `OPENROUTER_API_KEY` | sí (predeterminada para puntuación) | o cambiar a `ollama` |
 | GPU | **no** | `visual: local` (mediapipe) y la detección de escenas funcionan en CPU |
 | daemon de `inemavox` (:8010) | solo modos B/C/N | TTS; sin él, usa `--tts elevenlabs` |

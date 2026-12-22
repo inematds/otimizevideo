@@ -2,6 +2,15 @@
 import pytest
 from otv.provedores import imagem, transcricao
 
+@pytest.fixture(autouse=True)
+def _central(tmp_path, monkeypatch):
+    (tmp_path / "m.env").write_text(""); monkeypatch.setenv("INEMA_MODELOS_ENV", str(tmp_path / "m.env"))
+
+def test_sem_modelos_env_fica_como_antes(monkeypatch):
+    monkeypatch.setenv("INEMA_MODELOS_ENV", "/nao/existe")
+    monkeypatch.setattr(transcricao, "transcrever_groq", lambda a: "groq")
+    assert transcricao.PROVEDORES["central"]("a", {}) == "groq" and isinstance(imagem.criar_imagem({}), imagem.Fal)
+
 VOX = '''import json, os, sys
 if os.environ.get("FALHA"): print("[error] sem reserva definida"); sys.exit(1)
 print("[transcription] motor groq · m1")
@@ -20,6 +29,8 @@ def test_sem_inemavox_explica(tmp_path, monkeypatch):
     monkeypatch.setenv("INEMAVOX_DIR", str(tmp_path))
     with pytest.raises(RuntimeError, match="--provedor groq"): transcricao.transcrever_central("a.opus")
 
+PNG = "python3 -c 'import sys;sys.stdout.buffer.write(b\"\\x89PNG\" + b\"%s\" * 2000)'"
+
 def _cmds(tmp_path, monkeypatch, codex, reserva):
     import subprocess
     real = subprocess.run
@@ -30,9 +41,12 @@ def _cmds(tmp_path, monkeypatch, codex, reserva):
 
 def test_imagem_codex_e_reserva(tmp_path, monkeypatch):
     out = tmp_path / "x/seg.png"
-    _cmds(tmp_path, monkeypatch, "echo a > arte.png", "exit 9")
+    _cmds(tmp_path, monkeypatch, PNG % "a" + " > arte.png", "exit 9")
     assert imagem.criar_imagem({}).gerar("p", out)["provedor"] == "codex/image_gen"
-    _cmds(tmp_path, monkeypatch, "exit 1", 'echo r > "$2"')
-    assert imagem.criar_imagem({}).gerar("p", out)["provedor"] == "reserva do painel" and out.read_text() == "r\n"
+    _cmds(tmp_path, monkeypatch, "exit 1", PNG % "r" + ' > "$2"')
+    assert imagem.criar_imagem({}).gerar("p", out)["provedor"] == "reserva do painel" and out.read_bytes()[-1:] == b"r"
+    _cmds(tmp_path, monkeypatch, ": > arte.png", "exit 4")      # arquivo vazio não é imagem
+    with pytest.raises(RuntimeError): imagem.criar_imagem({}).gerar("p", tmp_path / "z.png")
+    assert not (tmp_path / "z.png").exists()
     _cmds(tmp_path, monkeypatch, "exit 1", "echo nenhuma reserva >&2; exit 4")
     with pytest.raises(RuntimeError, match="nenhuma reserva"): imagem.criar_imagem({}).gerar("p", tmp_path / "y.png")
