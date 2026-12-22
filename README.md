@@ -107,7 +107,7 @@ pode ser trocado com `--config outro.yaml`.
 
 | Slot | Provedores | Custo/exigência | Default |
 |---|---|---|---|
-| `transcricao` | `central` | Quem o painel escolher em `INEMA_TRANSCRICAO_MOTOR`, com a reserva de `INEMA_TRANSCRICAO_RESERVA`. Precisa do inemavox | **default** |
+| `transcricao` | `central` | Quem o painel escolher em `INEMA_TRANSCRICAO_MOTOR`, com a reserva de `INEMA_TRANSCRICAO_RESERVA`. Precisa do inemavox; sem o `modelos.env`, vale Groq | **default** |
 | | `groq` | Cloud, precisa de `GROQ_API_KEY`. Não reporta custo em `$`; ~US$0,04/hora de áudio | |
 | | `whisper_local` | GPU/CPU local, grátis, mas precisa de `openai-whisper` instalado (fora do `requirements.txt`) | |
 | | `whisperx` | GPU local (CUDA se disponível), grátis, precisa de `whisperx`+`torch` instalados | |
